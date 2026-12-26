@@ -3,23 +3,8 @@
 
 template<class T>
 List<T>::List() : m_head(nullptr), m_size(0), m_tail(nullptr){
-    for(size_t i = 0; i < 3; ++i){
-        Node* newNode = new Node{};
-        newNode->data = "TEST";
-        newNode->next = nullptr;
-        newNode->prev = m_tail;
-        
-        if(m_tail){
-            m_tail->next = newNode;
-        } else {
-            m_head = newNode;
-        }
-        
-        m_tail = newNode;
-
-        ++m_size;
-    }
 }
+
 
 template <class T>
 List<T>::~List(){
@@ -37,4 +22,160 @@ void List<T>::clear(){
     m_size = 0;
     m_head = nullptr;
     m_tail = nullptr;
+}
+
+template <class T>
+void List<T>::push_back(const T &value){
+    Node* newNode = new Node;
+    newNode->data = value;
+    newNode->next = nullptr;
+    newNode->prev = nullptr;
+    if(m_size == 0){
+        m_head = newNode;
+        m_tail = newNode;
+    } else {
+        m_tail->next = newNode;
+        newNode->prev = m_tail;
+        m_tail = newNode;
+    }
+
+    ++m_size;
+}
+
+template <class T>
+void List<T>::push_front(const T &value){
+    Node* newNode = new Node;
+    newNode->data = value;
+    newNode->next = m_head;
+    newNode->prev = nullptr;
+    
+    m_head = newNode;
+
+
+    if(m_size != 0){
+        m_head->prev = newNode;
+    } else {
+        m_tail = newNode;
+    }
+
+    ++m_size;
+}
+
+template <class T>
+void List<T>::pop_back(){
+    if(m_size == 0){
+        return;
+    }
+
+    if(m_size == 1){
+        delete m_tail;
+        m_tail = nullptr;
+        m_head = nullptr;
+    } else {
+        Node* temp = m_tail;
+        m_tail = temp->prev;
+        m_tail->next = nullptr;
+        delete temp;
+    }
+
+    --m_size;
+}
+
+template <class T>
+void List<T>::pop_front(){
+    if(m_size == 0){
+        return;
+    }
+
+    if(m_size == 1){
+        delete m_head;
+        m_head = nullptr;
+        m_tail = nullptr;
+    } else {
+        Node* temp = m_head;
+        m_head = temp->next;
+        m_head->prev = nullptr;
+        delete temp;
+    }
+    --m_size;
+}
+
+template <class T>
+size_t List<T>::get_size() const {
+    return m_size;
+}
+
+template <class T>
+bool List<T>::empty() const {
+    return (m_size == 0);
+}
+
+//List cannot be empty
+template <class T>
+T& List<T>::front() noexcept {
+    return m_head->data;
+}
+
+//List cannot be empty
+template <class T>
+const T& List<T>::front() const noexcept {
+    return m_head->data; 
+}
+
+//List cannot be empty
+template <class T>
+T& List<T>::back() noexcept{
+    return m_tail->data;
+}
+
+//List cannot be empty
+template <class T>
+const T& List<T>::back() const noexcept{
+    m_tail->data;
+}
+
+template <class T>
+T& List<T>::at(size_t index){
+    if(index < 0 || index >= m_size){
+        throw std::out_of_range("Index out of range");
+    }
+    
+    Node* temp = nullptr;
+    if(index < (m_size / 2)){
+        temp = m_head;
+        for (size_t i = 0; i < index; ++i){
+            temp = temp->next;
+        }
+    } else {
+        temp = m_tail;
+        int loopRange = m_size - index - 1;
+        for (size_t i = 0; i < loopRange; ++i){
+            temp = temp->prev;
+        }
+    }
+
+    return temp->data;
+}
+
+template <class T>
+const T& List<T>::at(size_t index) const{
+    if(index < 0 || index >= m_size){
+        throw std::out_of_range("Index out of range");
+    }
+
+    Node* temp = nullptr;
+    if(index < (m_size / 2)){
+        temp = m_head;
+        for(size_t i = 0; i < index; ++i){
+            temp = temp->next;
+        }
+    } else {
+        temp = m_tail;
+        size_t loopRange = m_size - index - 1;
+        for (size_t i = 0; i < loopRange; ++i){
+            temp = temp->prev;
+        }
+    }
+
+    return temp->data;
 }
