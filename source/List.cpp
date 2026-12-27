@@ -2,9 +2,51 @@
 #include "../include/List.h"
 
 template<class T>
-List<T>::List() : m_head(nullptr), m_size(0), m_tail(nullptr){
+List<T>::List() : m_head(nullptr), m_tail(nullptr), m_size(0){
 }
 
+template <class T>
+List<T>::List(const List<T>& other) : m_head(nullptr), m_tail(nullptr), m_size(0){
+    Node* temp = other.m_head;
+
+    while (temp != nullptr){
+        push_back(temp->data);
+        temp = temp->next;
+    }
+}
+
+template <class T>
+List<T>& List<T>::operator=(const List<T>& other){
+    List<T> newList(other);
+    swap(newList);
+    return *this;
+}
+
+template <class T>
+List<T>::List(List<T>&& other) : m_head(other.m_head), m_tail(other.m_tail), m_size(other.m_size) noexcept {
+    other.m_head = nullptr;
+    other.m_tail = nullptr;
+    other.m_size = 0;
+}
+
+template <class T>
+List<T>& List<T>::operator=(List<T>&& other) noexcept {
+    if(this == &other){
+        return *this;
+    }
+    
+    clear();
+
+    m_head = other.m_head;
+    m_tail = other.m_tail;
+    m_size = other.m_size;
+
+    other.m_head = nullptr;
+    other.m_tail = nullptr;
+    other.m_size = 0;
+
+    return *this;
+}
 
 template <class T>
 List<T>::~List(){
@@ -25,7 +67,7 @@ void List<T>::clear(){
 }
 
 template <class T>
-void List<T>::push_back(const T &value){
+void List<T>::push_back(const T& value){
     Node* newNode = new Node;
     newNode->data = value;
     newNode->next = nullptr;
@@ -43,21 +85,21 @@ void List<T>::push_back(const T &value){
 }
 
 template <class T>
-void List<T>::push_front(const T &value){
+void List<T>::push_front(const T& value){
     Node* newNode = new Node;
     newNode->data = value;
     newNode->next = m_head;
     newNode->prev = nullptr;
     
-    m_head = newNode;
-
-
+    
+    
     if(m_size != 0){
         m_head->prev = newNode;
     } else {
         m_tail = newNode;
     }
-
+    m_head = newNode;
+    
     ++m_size;
 }
 
@@ -131,7 +173,7 @@ T& List<T>::back() noexcept{
 //List cannot be empty
 template <class T>
 const T& List<T>::back() const noexcept{
-    m_tail->data;
+    return m_tail->data;
 }
 
 template <class T>
@@ -178,4 +220,81 @@ const T& List<T>::at(size_t index) const{
     }
 
     return temp->data;
+}
+
+template <class T>
+void List<T>::insert(size_t index, const T& value){
+    if(index < 0 || index > m_size){
+        throw std::out_of_range("Index out of range");
+    }
+    
+    if(m_size == 0 || index == 0){
+        push_front(value);
+        return;
+    }
+
+    if(index == m_size){
+        push_back(value);
+        return;
+    }
+
+    Node* temp = m_head;
+
+    for(size_t i = 0; i < index - 1; ++i){
+        temp = temp->next;
+    }
+
+    Node* newNode = new Node;
+    newNode->data = value;
+    newNode->next = temp->next;
+    temp->next->prev = newNode;
+    temp->next = newNode;
+    newNode->prev = temp;
+
+    ++m_size;
+}
+
+template <class T>
+void List<T>::erase(size_t index){
+    if(index < 0 || index >= m_size){
+        throw std::out_of_range("Index out of range");
+    }
+
+    if(index == 0){
+        pop_front();
+        return;
+    }
+
+    if(index == m_size - 1){
+        pop_back();
+        return;
+    }
+
+    Node* temp = m_head;
+
+    for(size_t i = 0; i < index - 1; ++i){
+        temp = temp->next;
+    }
+
+    Node* toDelete = temp->next;
+    temp->next = toDelete->next;
+    toDelete->next->prev = temp;
+    delete toDelete;
+
+    --m_size;
+}
+
+template <class T>
+void List<T>::swap(List<T>& other) noexcept {
+    Node* tempHead = other.m_head;
+    other.m_head = m_head;
+    m_head = tempHead; 
+    
+    Node* tempTail = other.m_tail;
+    other.m_tail = m_tail;
+    m_tail = tempTail;
+    
+    size_t tempSize = other.m_size;
+    other.m_size = m_size;
+    m_size = tempSize;
 }
