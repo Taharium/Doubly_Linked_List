@@ -1,6 +1,8 @@
 #pragma once
 #include <iostream>
 #include <stdexcept>
+#include "Node.h"
+#include "Iterator.h"
 
 template<class T>
 class List{
@@ -30,17 +32,13 @@ class List{
         T& at(size_t index);
         const T& at(size_t index) const;
 
+        Iterator<T> begin();
+        Iterator<T> end();
 
     private:
         void swap(List<T>& other) noexcept;
-        struct Node{
-            T data;
-            Node* next;
-            Node* prev;
-        };
-        
-        Node* m_head;
-        Node* m_tail;
+        Node<T>* m_head;
+        Node<T>* m_tail;
         size_t m_size;
 };
 

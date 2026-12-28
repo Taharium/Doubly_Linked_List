@@ -7,7 +7,7 @@ List<T>::List() : m_head(nullptr), m_tail(nullptr), m_size(0){
 
 template <class T>
 List<T>::List(const List<T>& other) : m_head(nullptr), m_tail(nullptr), m_size(0){
-    Node* temp = other.m_head;
+    Node<T>* temp = other.m_head;
 
     while (temp != nullptr){
         push_back(temp->data);
@@ -23,7 +23,7 @@ List<T>& List<T>::operator=(const List<T>& other){
 }
 
 template <class T>
-List<T>::List(List<T>&& other) : m_head(other.m_head), m_tail(other.m_tail), m_size(other.m_size) noexcept {
+List<T>::List(List<T>&& other) noexcept : m_head(other.m_head), m_tail(other.m_tail), m_size(other.m_size) {
     other.m_head = nullptr;
     other.m_tail = nullptr;
     other.m_size = 0;
@@ -55,9 +55,9 @@ List<T>::~List(){
 
 template<class T>
 void List<T>::clear(){
-    Node* current = m_head;
+    Node<T>* current = m_head;
     while(current != nullptr){
-        Node* next = current->next;
+        Node<T>* next = current->next;
         delete current;
         current = next;
     }
@@ -68,10 +68,7 @@ void List<T>::clear(){
 
 template <class T>
 void List<T>::push_back(const T& value){
-    Node* newNode = new Node;
-    newNode->data = value;
-    newNode->next = nullptr;
-    newNode->prev = nullptr;
+    Node<T>* newNode = new Node<T>{value, nullptr, nullptr};
     if(m_size == 0){
         m_head = newNode;
         m_tail = newNode;
@@ -86,12 +83,7 @@ void List<T>::push_back(const T& value){
 
 template <class T>
 void List<T>::push_front(const T& value){
-    Node* newNode = new Node;
-    newNode->data = value;
-    newNode->next = m_head;
-    newNode->prev = nullptr;
-    
-    
+    Node<T>* newNode = new Node<T>{value, m_head, nullptr};
     
     if(m_size != 0){
         m_head->prev = newNode;
@@ -114,7 +106,7 @@ void List<T>::pop_back(){
         m_tail = nullptr;
         m_head = nullptr;
     } else {
-        Node* temp = m_tail;
+        Node<T>* temp = m_tail;
         m_tail = temp->prev;
         m_tail->next = nullptr;
         delete temp;
@@ -134,7 +126,7 @@ void List<T>::pop_front(){
         m_head = nullptr;
         m_tail = nullptr;
     } else {
-        Node* temp = m_head;
+        Node<T>* temp = m_head;
         m_head = temp->next;
         m_head->prev = nullptr;
         delete temp;
@@ -182,7 +174,7 @@ T& List<T>::at(size_t index){
         throw std::out_of_range("Index out of range");
     }
     
-    Node* temp = nullptr;
+    Node<T>* temp = nullptr;
     if(index < (m_size / 2)){
         temp = m_head;
         for (size_t i = 0; i < index; ++i){
@@ -190,7 +182,7 @@ T& List<T>::at(size_t index){
         }
     } else {
         temp = m_tail;
-        int loopRange = m_size - index - 1;
+        size_t loopRange = m_size - index - 1;
         for (size_t i = 0; i < loopRange; ++i){
             temp = temp->prev;
         }
@@ -205,7 +197,7 @@ const T& List<T>::at(size_t index) const{
         throw std::out_of_range("Index out of range");
     }
 
-    Node* temp = nullptr;
+    Node<T>* temp = nullptr;
     if(index < (m_size / 2)){
         temp = m_head;
         for(size_t i = 0; i < index; ++i){
@@ -238,14 +230,13 @@ void List<T>::insert(size_t index, const T& value){
         return;
     }
 
-    Node* temp = m_head;
+    Node<T>* temp = m_head;
 
     for(size_t i = 0; i < index - 1; ++i){
         temp = temp->next;
     }
 
-    Node* newNode = new Node;
-    newNode->data = value;
+    Node<T>* newNode = new Node<T>(value);
     newNode->next = temp->next;
     temp->next->prev = newNode;
     temp->next = newNode;
@@ -270,13 +261,13 @@ void List<T>::erase(size_t index){
         return;
     }
 
-    Node* temp = m_head;
+    Node<T>* temp = m_head;
 
     for(size_t i = 0; i < index - 1; ++i){
         temp = temp->next;
     }
 
-    Node* toDelete = temp->next;
+    Node<T>* toDelete = temp->next;
     temp->next = toDelete->next;
     toDelete->next->prev = temp;
     delete toDelete;
@@ -286,15 +277,25 @@ void List<T>::erase(size_t index){
 
 template <class T>
 void List<T>::swap(List<T>& other) noexcept {
-    Node* tempHead = other.m_head;
+    Node<T>* tempHead = other.m_head;
     other.m_head = m_head;
     m_head = tempHead; 
     
-    Node* tempTail = other.m_tail;
+    Node<T>* tempTail = other.m_tail;
     other.m_tail = m_tail;
     m_tail = tempTail;
     
     size_t tempSize = other.m_size;
     other.m_size = m_size;
     m_size = tempSize;
+}
+
+template <class T>
+Iterator<T> List<T>::begin(){
+    return Iterator<T>(m_head, m_tail);
+}
+
+template <class T>
+Iterator<T> List<T>::end(){
+    return Iterator<T>(nullptr, m_tail);
 }
