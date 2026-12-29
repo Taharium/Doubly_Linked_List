@@ -17,8 +17,8 @@ class List{
         void clear();
         void push_back(const T& value);
         void push_front(const T& value);
-        void pop_back();
-        void pop_front();
+        void pop_back() noexcept;
+        void pop_front() noexcept;
         void insert(size_t index, const T& value);
         void erase(size_t index);
         

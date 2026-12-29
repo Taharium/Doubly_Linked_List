@@ -96,7 +96,7 @@ void List<T>::push_front(const T& value){
 }
 
 template <class T>
-void List<T>::pop_back(){
+void List<T>::pop_back() noexcept {
     if(m_size == 0){
         return;
     }
@@ -116,7 +116,7 @@ void List<T>::pop_back(){
 }
 
 template <class T>
-void List<T>::pop_front(){
+void List<T>::pop_front() noexcept {
     if(m_size == 0){
         return;
     }
