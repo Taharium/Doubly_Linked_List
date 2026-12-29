@@ -1,2 +1,4 @@
 /winBuild
 /wslG++Build
+/testBuild
+/wslG++TestBuild
