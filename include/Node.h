@@ -6,6 +6,7 @@ struct Node{
     Node* next;
     Node* prev;
 
-    Node(const T& value) : data(value), next(nullptr), prev(nullptr){
+    Node(const T& value, Node<T>* nextNode = nullptr, Node<T>* prevNode = nullptr) : 
+        data(value), next(nextNode), prev(prevNode){
     }
 };

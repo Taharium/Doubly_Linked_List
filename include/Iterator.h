@@ -16,8 +16,8 @@ class Iterator{
         Iterator();
         Iterator(node_pointer ptr, node_pointer tail);
         
-        reference operator->() const;
-        node_pointer operator*() const;
+        pointer operator->() const;
+        reference operator*() const;
         Iterator operator++(int);
         Iterator operator--(int);
         Iterator& operator++();

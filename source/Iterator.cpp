@@ -9,12 +9,12 @@ Iterator<T>::Iterator(node_pointer ptr, node_pointer tail) : m_ptr(ptr), m_tail(
 }
 
 template<class T>
-Iterator<T>::reference Iterator<T>::operator->() const {
+Iterator<T>::pointer Iterator<T>::operator->() const {
     return &(m_ptr->data);
 }
 
 template<class T>
-Iterator<T>::node_pointer Iterator<T>::operator*() const {
+Iterator<T>::reference Iterator<T>::operator*() const {
     return m_ptr->data;
 }
 
