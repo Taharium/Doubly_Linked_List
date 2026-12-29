@@ -170,7 +170,7 @@ const T& List<T>::back() const noexcept{
 
 template <class T>
 T& List<T>::at(size_t index){
-    if(index < 0 || index >= m_size){
+    if(index >= m_size){
         throw std::out_of_range("Index out of range");
     }
     
@@ -193,7 +193,7 @@ T& List<T>::at(size_t index){
 
 template <class T>
 const T& List<T>::at(size_t index) const{
-    if(index < 0 || index >= m_size){
+    if(index >= m_size){
         throw std::out_of_range("Index out of range");
     }
 
@@ -216,7 +216,7 @@ const T& List<T>::at(size_t index) const{
 
 template <class T>
 void List<T>::insert(size_t index, const T& value){
-    if(index < 0 || index > m_size){
+    if(index > m_size){
         throw std::out_of_range("Index out of range");
     }
     
@@ -247,7 +247,7 @@ void List<T>::insert(size_t index, const T& value){
 
 template <class T>
 void List<T>::erase(size_t index){
-    if(index < 0 || index >= m_size){
+    if(index >= m_size){
         throw std::out_of_range("Index out of range");
     }
 
